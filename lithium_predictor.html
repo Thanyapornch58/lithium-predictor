@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lithium Level Predictor — เครื่องมือทำนายระดับยา Lithium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f4f7f5;
+    --panel: #ffffff;
+    --ink: #16302b;
+    --ink-soft: #4a5f59;
+    --line: #dbe5e0;
+    --teal: #257b71;
+    --teal-deep: #123f38;
+    --amber: #c98a2c;
+    --danger: #b8433f;
+    --sub: #ecf2ef;
+    --li-glow: #6fb8ab;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px 80px;}
+
+  /* Header */
+  header.hero{
+    background: linear-gradient(160deg, var(--teal-deep) 0%, var(--teal) 100%);
+    color:#eef6f3;
+    padding:56px 24px 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"Li⁺";
+    position:absolute;
+    right:-10px; top:-30px;
+    font-family:'Fraunces', serif;
+    font-size:220px;
+    font-weight:600;
+    color:rgba(255,255,255,0.06);
+    letter-spacing:-6px;
+    pointer-events:none;
+  }
+  .hero-inner{max-width:1040px;margin:0 auto;position:relative;z-index:1;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#bfe3d9;
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(28px, 4vw, 42px);
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+    max-width:680px;
+  }
+  .hero-sub{
+    color:#d7ece5;
+    max-width:560px;
+    font-size:15.5px;
+    margin:0;
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin:-28px 0 28px;
+    position:relative;
+    z-index:2;
+  }
+  .tab-btn{
+    flex:1;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(18,63,56,0.06);
+    transition: all .18s ease;
+    text-align:left;
+  }
+  .tab-btn small{display:block;font-weight:400;font-size:12px;color:var(--ink-soft);opacity:.75;margin-top:3px;font-family:'IBM Plex Sans Thai',sans-serif;}
+  .tab-btn.active{
+    background:var(--teal-deep);
+    color:#fff;
+    border-color:var(--teal-deep);
+  }
+  .tab-btn.active small{color:#bfe3d9;}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .grid{
+    display:grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap:20px;
+  }
+  @media (max-width: 780px){ .grid{grid-template-columns:1fr;} .tabs{flex-direction:column;} }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px 26px 24px;
+  }
+  .card h2{
+    font-family:'Fraunces', serif;
+    font-size:19px;
+    font-weight:600;
+    margin:0 0 4px;
+    color:var(--teal-deep);
+  }
+  .card .hint{font-size:13px;color:var(--ink-soft);margin:0 0 20px;}
+
+  .field{margin-bottom:16px;}
+  .field label{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  .field label span.unit{font-weight:400;color:var(--ink-soft);font-size:12px;font-family:'IBM Plex Mono',monospace;}
+  .field input, .field select{
+    width:100%;
+    padding:11px 12px;
+    border-radius:9px;
+    border:1.5px solid var(--line);
+    background:#fbfdfc;
+    font-size:15px;
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .field select{font-family:'IBM Plex Sans Thai', sans-serif;}
+  .field input:focus, .field select:focus{
+    border-color:var(--teal);
+    background:#fff;
+  }
+  .seg{display:flex;gap:8px;}
+  .seg button{
+    flex:1;
+    padding:10px 8px;
+    border-radius:9px;
+    border:1.5px solid var(--line);
+    background:#fbfdfc;
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .seg button.on{
+    border-color:var(--teal);
+    background:var(--sub);
+    color:var(--teal-deep);
+  }
+
+  .note{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    background:var(--sub);
+    border-radius:9px;
+    padding:10px 12px;
+    margin-top:4px;
+  }
+
+  /* Results */
+  .result-card{
+    background:var(--teal-deep);
+    color:#eef6f3;
+    border-radius:16px;
+    padding:26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .result-card h2{color:#fff;font-family:'Fraunces',serif;font-size:19px;margin:0 0 18px;font-weight:600;}
+
+  .readout{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .readout .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:44px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+  }
+  .readout .lbl{font-size:13px;color:#bfe3d9;}
+  .status-chip{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:20px;
+  }
+
+  /* Gauge */
+  .gauge-wrap{margin:18px 0 22px;}
+  .gauge-track{
+    position:relative;
+    height:14px;
+    border-radius:8px;
+    background: linear-gradient(90deg,
+      #6a8f86 0%, #6a8f86 24%,
+      #4fa892 24%, #4fa892 48%,
+      #d7a63c 48%, #d7a63c 68%,
+      #c1544f 68%, #c1544f 100%);
+    overflow:visible;
+  }
+  .gauge-marker{
+    position:absolute;
+    top:-7px;
+    width:4px;
+    height:28px;
+    background:#fff;
+    border-radius:2px;
+    box-shadow:0 0 0 3px rgba(255,255,255,0.18), 0 2px 6px rgba(0,0,0,.35);
+    transition:left .35s cubic-bezier(.4,0,.2,1);
+  }
+  .gauge-scale{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:#a9cfc4;
+    margin-top:8px;
+  }
+  .gauge-legend{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    font-size:11px;
+    color:#bfe3d9;
+    margin-top:10px;
+  }
+  .gauge-legend span{display:flex;align-items:center;gap:5px;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  .breakdown{
+    margin-top:22px;
+    border-top:1px solid rgba(255,255,255,0.14);
+    padding-top:16px;
+  }
+  .breakdown-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    padding:6px 0;
+    color:#d7ece5;
+  }
+  .breakdown-row b{
+    font-family:'IBM Plex Mono', monospace;
+    color:#fff;
+    font-weight:600;
+  }
+  .breakdown-row .tag{color:#8fc3b6;font-size:11px;}
+
+  .used-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    font-family:'IBM Plex Mono', monospace;
+    background:rgba(255,255,255,0.1);
+    padding:3px 9px;
+    border-radius:999px;
+    margin-left:8px;
+  }
+
+  footer{
+    margin-top:36px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+
+  /* Dose adjustment specific */
+  .dose-out-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  .dose-out{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:12px;
+    padding:14px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .dose-out .k{font-size:13px;color:#d7ece5;}
+  .dose-out .v{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:#fff;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">กลุ่มงานเภสัชกรรม โรงพยาบาลสกลนคร</p>
+    <h1>ทำนายระดับยา Lithium ในเลือด</h1>
+    <p class="hero-sub">คำนวณ IBW, CrCl และ Css โดยประมาณจากข้อมูลผู้ป่วย</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="predict">
+      ทำนายระดับยาเริ่มต้น
+      <small>จากข้อมูลผู้ป่วยและขนาดยา</small>
+    </button>
+    <button class="tab-btn" data-tab="adjust">
+      ปรับขนาดยาจากระดับที่วัดได้
+      <small>จากระดับยาที่ steady state</small>
+    </button>
+  </div>
+
+  <!-- PREDICT PANEL -->
+  <div class="panel active" id="panel-predict">
+    <div class="grid">
+      <div class="card">
+        <h2>ข้อมูลผู้ป่วย</h2>
+        <p class="hint">กรอกข้อมูลให้ครบทุกครั้งเพื่อความแม่นยำของการคำนวณ</p>
+
+        <div class="field">
+          <label>เพศ</label>
+          <div class="seg">
+            <button type="button" class="sex-btn on" data-sex="male">ชาย</button>
+            <button type="button" class="sex-btn" data-sex="female">หญิง</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>น้ำหนักตัวจริง <span class="unit">kg</span></label>
+          <input type="number" id="weight" value="65" step="0.1" min="1">
+        </div>
+        <div class="field">
+          <label>ส่วนสูง <span class="unit">cm</span></label>
+          <input type="number" id="height" value="155" step="0.1" min="50">
+        </div>
+        <div class="field">
+          <label>อายุ <span class="unit">ปี</span></label>
+          <input type="number" id="age" value="37" step="1" min="1">
+        </div>
+        <div class="field">
+          <label>Serum Creatinine (Scr) <span class="unit">mg/dL</span></label>
+          <input type="number" id="scr" value="0.81" step="0.01" min="0.1">
+        </div>
+        <div class="field">
+          <label>ขนาดยา Lithium ที่รับประทาน <span class="unit">mg/วัน</span></label>
+          <input type="number" id="dose" value="600" step="50" min="0">
+        </div>
+        <p class="note">คำนวณโดยอ้างอิงเม็ดยามาตรฐาน 300 mg lithium carbonate ≈ 8.12 mEq Li⁺ ต่อเม็ด</p>
+        <p class="note" style="margin-top:8px;">หมายเหตุ: ใช้น้ำหนักที่น้อยกว่าในการทำนายระดับยา (เปรียบเทียบระหว่าง IBW กับน้ำหนักตัวจริง)</p>
+      </div>
+
+      <div class="result-card">
+        <h2>ผลการทำนาย</h2>
+        <span class="status-chip" id="statusChip">—</span>
+
+        <div class="readout">
+          <div class="num" id="cssOut">0.00</div>
+          <div class="lbl">mEq/L<br>Css โดยประมาณ<span class="used-badge" id="usedBadge">—</span></div>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-track">
+            <div class="gauge-marker" id="marker" style="left:0%"></div>
+          </div>
+          <div class="gauge-scale">
+            <span>0</span><span>0.6</span><span>1.2</span><span>1.5</span><span>2.0+</span>
+          </div>
+          <div class="gauge-legend">
+            <span><i class="dot" style="background:#6a8f86"></i>ต่ำกว่าเป้าหมาย</span>
+            <span><i class="dot" style="background:#4fa892"></i>ช่วงรักษา 0.6–1.2</span>
+            <span><i class="dot" style="background:#d7a63c"></i>เฝ้าระวัง 1.2–1.5</span>
+            <span><i class="dot" style="background:#c1544f"></i>เสี่ยงเป็นพิษ &gt;1.5</span>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="breakdown-row"><span>IBW <span class="tag">Ideal Body Weight</span></span><b id="ibwOut">–</b></div>
+          <div class="breakdown-row"><span>CrCl (IBW)</span><b id="crclIbwOut">–</b></div>
+          <div class="breakdown-row"><span>CrCl (น้ำหนักจริง)</span><b id="crclRealOut">–</b></div>
+          <div class="breakdown-row"><span>Css (IBW)</span><b id="cssIbwOut">–</b></div>
+          <div class="breakdown-row"><span>Css (น้ำหนักจริง)</span><b id="cssRealOut">–</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADJUST PANEL -->
+  <div class="panel" id="panel-adjust">
+    <div class="grid">
+      <div class="card">
+        <h2>ผลตรวจระดับยาที่ Steady State</h2>
+        <p class="hint">ใช้ระดับยาที่วัดได้จริง (หลังใช้ยาต่อเนื่องอย่างน้อย 5–7 วัน) เพื่อคำนวณขนาดยาที่เหมาะสม</p>
+
+        <div class="field">
+          <label>ขนาดยาที่ได้รับต่อวัน (ที่ทำให้ระดับยานี้เกิดขึ้น) <span class="unit">mg/วัน</span></label>
+          <input type="number" id="curDose" value="900" step="50" min="0">
+        </div>
+        <div class="field">
+          <label>ระดับยาที่วัดได้ (Css) <span class="unit">mEq/L</span></label>
+          <input type="number" id="measuredCss" value="0.65" step="0.01" min="0.01">
+        </div>
+        <p class="note">คำนวณจากสัดส่วนเชิงเส้น: ขนาดยาใหม่ = ขนาดยาเดิม × (เป้าหมาย ÷ ระดับที่วัดได้)</p>
+      </div>
+
+      <div class="result-card">
+        <h2>ขนาดยาที่แนะนำ</h2>
+        <div class="dose-out-grid">
+          <div class="dose-out">
+            <span class="k">Minimum dose <span style="opacity:.7">(target 0.6)</span></span>
+            <span class="v" id="minDoseOut">–</span>
+          </div>
+          <div class="dose-out">
+            <span class="k">Max dose — acute phase <span style="opacity:.7">(target 1.2)</span></span>
+            <span class="v" id="maxAcuteOut">–</span>
+          </div>
+          <div class="dose-out">
+            <span class="k">Max dose — maintenance <span style="opacity:.7">(target 1.0)</span></span>
+            <span class="v" id="maxMaintOut">–</span>
+          </div>
+        </div>
+        <p class="note" style="background:rgba(255,255,255,0.08);color:#d7ece5;margin-top:16px;">ควรตรวจติดตามระดับยาซ้ำหลังปรับขนาดยาทุกครั้ง ตามความเหมาะสมทางคลินิก</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    จัดทำโดยกลุ่มงานเภสัชกรรม โรงพยาบาลสกลนคร — เครื่องมือนี้จัดทำขึ้นเพื่อสนับสนุนการตัดสินใจทางคลินิกของบุคลากรทางการแพทย์เท่านั้น ระดับยาที่ทำนายอาจแตกต่างกันเนื่องจากปัจจัยแต่ละบุคคล
+  </footer>
+</div>
+
+<script>
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Sex toggle
+  let sex = 'male';
+  document.querySelectorAll('.sex-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      sex = btn.dataset.sex;
+      calcPredict();
+    });
+  });
+
+  const ids = ['weight','height','age','scr','dose'];
+  ids.forEach(id=>document.getElementById(id).addEventListener('input', calcPredict));
+
+  function fmt(n, d=3){
+    if(!isFinite(n)) return '–';
+    return n.toFixed(d);
+  }
+
+  function calcPredict(){
+    const weight = parseFloat(document.getElementById('weight').value);
+    const height = parseFloat(document.getElementById('height').value);
+    const age    = parseFloat(document.getElementById('age').value);
+    const scr    = parseFloat(document.getElementById('scr').value);
+    const doseMg = parseFloat(document.getElementById('dose').value);
+
+    if([weight,height,age,scr,doseMg].some(v=>isNaN(v)) || scr<=0){
+      document.getElementById('cssOut').textContent = '0.00';
+      return;
+    }
+
+    const capEquiv = doseMg/300;      // เทียบเท่าจำนวนแคปซูล 300mg
+    const mEqPerDay = capEquiv * 8.12; // mEq Li+ ต่อวัน
+
+    let IBW, crclIBWFactor, crclRealFactor;
+    if(sex === 'male'){
+      IBW = 50 + 0.91*(height-152.4);
+      crclIBWFactor  = ((140-age)*IBW)   / (72*scr);
+      crclRealFactor = ((140-age)*weight)/ (72*scr);
+    } else {
+      IBW = 45.5 + 0.91*(height-152.4);
+      crclIBWFactor  = ((140-age)*IBW*0.85)   / (72*scr);
+      crclRealFactor = ((140-age)*weight*0.85)/ (72*scr);
+    }
+
+    const cssFromCrCl = (crcl) => mEqPerDay / ((0.235*crcl*24*60)/1000);
+    const cssIBW  = cssFromCrCl(crclIBWFactor);
+    const cssReal = cssFromCrCl(crclRealFactor);
+
+    // เลือกใช้น้ำหนักที่น้อยกว่าในการทำนาย (IBW เทียบกับน้ำหนักจริง)
+    const useIBW = IBW < weight;
+    const chosenCss = useIBW ? cssIBW : cssReal;
+
+    document.getElementById('ibwOut').textContent = fmt(IBW,1)+' kg';
+    document.getElementById('crclIbwOut').textContent = fmt(crclIBWFactor,1)+' mL/min';
+    document.getElementById('crclRealOut').textContent = fmt(crclRealFactor,1)+' mL/min';
+    document.getElementById('cssIbwOut').textContent = fmt(cssIBW,3)+' mEq/L';
+    document.getElementById('cssRealOut').textContent = fmt(cssReal,3)+' mEq/L';
+    document.getElementById('usedBadge').textContent = useIBW ? 'ใช้ IBW' : 'ใช้น้ำหนักจริง';
+    document.getElementById('cssOut').textContent = fmt(chosenCss,2);
+
+    // Gauge: scale 0 to 2.0+ mapped across track, clamp
+    const maxScale = 2.2;
+    let pct = (chosenCss/maxScale)*100;
+    pct = Math.max(1, Math.min(99, pct));
+    document.getElementById('marker').style.left = pct+'%';
+
+    const chip = document.getElementById('statusChip');
+    if(chosenCss < 0.6){
+      chip.textContent = 'ต่ำกว่าช่วงรักษา';
+      chip.style.background = 'rgba(106,143,134,0.25)'; chip.style.color = '#cfe3dc';
+    } else if(chosenCss <= 1.2){
+      chip.textContent = 'อยู่ในช่วงรักษา';
+      chip.style.background = 'rgba(79,168,146,0.28)'; chip.style.color = '#d3f0e6';
+    } else if(chosenCss <= 1.5){
+      chip.textContent = 'เฝ้าระวัง — ใกล้ระดับพิษ';
+      chip.style.background = 'rgba(215,166,60,0.3)'; chip.style.color = '#fbe7bf';
+    } else {
+      chip.textContent = 'เสี่ยงเป็นพิษ';
+      chip.style.background = 'rgba(193,84,79,0.32)'; chip.style.color = '#f9d4d2';
+    }
+  }
+
+  // Dose adjustment
+  const adjIds = ['curDose','measuredCss'];
+  adjIds.forEach(id=>document.getElementById(id).addEventListener('input', calcAdjust));
+
+  function calcAdjust(){
+    const curDose = parseFloat(document.getElementById('curDose').value);
+    const measured = parseFloat(document.getElementById('measuredCss').value);
+    if(isNaN(curDose) || isNaN(measured) || measured<=0){
+      ['minDoseOut','maxAcuteOut','maxMaintOut'].forEach(id=>document.getElementById(id).textContent='–');
+      return;
+    }
+    const minDose   = (0.6*curDose)/measured;
+    const maxAcute  = (1.2*curDose)/measured;
+    const maxMaint  = (1.0*curDose)/measured;
+    document.getElementById('minDoseOut').textContent  = fmt(minDose,0)+' mg/วัน';
+    document.getElementById('maxAcuteOut').textContent = fmt(maxAcute,0)+' mg/วัน';
+    document.getElementById('maxMaintOut').textContent = fmt(maxMaint,0)+' mg/วัน';
+  }
+
+  calcPredict();
+  calcAdjust();
+</script>
+
+</body>
+</html>
