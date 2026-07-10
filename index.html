@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -357,23 +358,23 @@
 
         <div class="field">
           <label>น้ำหนักตัวจริง <span class="unit">kg</span></label>
-          <input type="number" id="weight" value="65" step="0.1" min="1">
+          <input type="number" id="weight" placeholder="เช่น 65" step="0.1" min="1">
         </div>
         <div class="field">
           <label>ส่วนสูง <span class="unit">cm</span></label>
-          <input type="number" id="height" value="155" step="0.1" min="50">
+          <input type="number" id="height" placeholder="เช่น 155" step="0.1" min="50">
         </div>
         <div class="field">
           <label>อายุ <span class="unit">ปี</span></label>
-          <input type="number" id="age" value="37" step="1" min="1">
+          <input type="number" id="age" placeholder="เช่น 37" step="1" min="1">
         </div>
         <div class="field">
           <label>Serum Creatinine (Scr) <span class="unit">mg/dL</span></label>
-          <input type="number" id="scr" value="0.81" step="0.01" min="0.1">
+          <input type="number" id="scr" placeholder="เช่น 0.81" step="0.01" min="0.1">
         </div>
         <div class="field">
           <label>ขนาดยา Lithium ที่รับประทาน <span class="unit">mg/วัน</span></label>
-          <input type="number" id="dose" value="600" step="50" min="0">
+          <input type="number" id="dose" placeholder="เช่น 600" step="50" min="0">
         </div>
         <p class="note">คำนวณโดยอ้างอิงเม็ดยามาตรฐาน 300 mg lithium carbonate ≈ 8.12 mEq Li⁺ ต่อเม็ด</p>
         <p class="note" style="margin-top:8px;">หมายเหตุ: ใช้น้ำหนักที่น้อยกว่าในการทำนายระดับยา (เปรียบเทียบระหว่าง IBW กับน้ำหนักตัวจริง)</p>
@@ -423,11 +424,11 @@
 
         <div class="field">
           <label>ขนาดยาที่ได้รับต่อวัน (ที่ทำให้ระดับยานี้เกิดขึ้น) <span class="unit">mg/วัน</span></label>
-          <input type="number" id="curDose" value="900" step="50" min="0">
+          <input type="number" id="curDose" placeholder="เช่น 900" step="50" min="0">
         </div>
         <div class="field">
           <label>ระดับยาที่วัดได้ (Css) <span class="unit">mEq/L</span></label>
-          <input type="number" id="measuredCss" value="0.65" step="0.01" min="0.01">
+          <input type="number" id="measuredCss" placeholder="เช่น 0.65" step="0.01" min="0.01">
         </div>
         <p class="note">คำนวณจากสัดส่วนเชิงเส้น: ขนาดยาใหม่ = ขนาดยาเดิม × (เป้าหมาย ÷ ระดับที่วัดได้)</p>
       </div>
@@ -496,9 +497,17 @@
     const doseMg = parseFloat(document.getElementById('dose').value);
 
     if([weight,height,age,scr,doseMg].some(v=>isNaN(v)) || scr<=0){
-      document.getElementById('cssOut').textContent = '0.00';
+      document.getElementById('cssOut').textContent = '–';
+      document.getElementById('usedBadge').textContent = '—';
+      document.getElementById('statusChip').textContent = '—';
+      document.getElementById('statusChip').style.background = 'rgba(255,255,255,0.1)';
+      document.getElementById('statusChip').style.color = '#d7ece5';
+      ['ibwOut','crclIbwOut','crclRealOut','cssIbwOut','cssRealOut'].forEach(id=>document.getElementById(id).textContent='–');
+      document.getElementById('marker').style.left = '0%';
+      document.getElementById('marker').style.opacity = '0';
       return;
     }
+    document.getElementById('marker').style.opacity = '1';
 
     const capEquiv = doseMg/300;      // เทียบเท่าจำนวนแคปซูล 300mg
     const mEqPerDay = capEquiv * 8.12; // mEq Li+ ต่อวัน
@@ -571,6 +580,7 @@
     document.getElementById('maxMaintOut').textContent = fmt(maxMaint,0)+' mg/วัน';
   }
 
+  document.getElementById('marker').style.opacity = '0';
   calcPredict();
   calcAdjust();
 </script>
