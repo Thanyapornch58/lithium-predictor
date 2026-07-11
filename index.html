@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -295,6 +294,35 @@
     margin-left:8px;
   }
 
+  .btn-row{
+    display:flex;
+    gap:10px;
+    margin-top:22px;
+  }
+  .btn{
+    flex:1;
+    padding:13px 16px;
+    border-radius:10px;
+    border:1.5px solid transparent;
+    font-family:'IBM Plex Sans Thai', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    cursor:pointer;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-calc{
+    background: var(--teal-deep);
+    color:#fff;
+  }
+  .btn-calc:hover{opacity:.92;}
+  .btn-clear{
+    background:#fbfdfc;
+    border-color:var(--line);
+    color:var(--ink-soft);
+  }
+  .btn-clear:hover{background:var(--sub);}
+
   footer{
     margin-top:36px;
     padding-top:20px;
@@ -378,6 +406,10 @@
         </div>
         <p class="note">คำนวณโดยอ้างอิงเม็ดยามาตรฐาน 300 mg lithium carbonate ≈ 8.12 mEq Li⁺ ต่อเม็ด</p>
         <p class="note" style="margin-top:8px;">หมายเหตุ: ใช้น้ำหนักที่น้อยกว่าในการทำนายระดับยา (เปรียบเทียบระหว่าง IBW กับน้ำหนักตัวจริง)</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-calc" id="btnCalcPredict">คำนวณ</button>
+          <button type="button" class="btn btn-clear" id="btnClearPredict">ล้างค่า</button>
+        </div>
       </div>
 
       <div class="result-card">
@@ -431,6 +463,10 @@
           <input type="number" id="measuredCss" placeholder="เช่น 0.65" step="0.01" min="0.01">
         </div>
         <p class="note">คำนวณจากสัดส่วนเชิงเส้น: ขนาดยาใหม่ = ขนาดยาเดิม × (เป้าหมาย ÷ ระดับที่วัดได้)</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-calc" id="btnCalcAdjust">คำนวณ</button>
+          <button type="button" class="btn btn-clear" id="btnClearAdjust">ล้างค่า</button>
+        </div>
       </div>
 
       <div class="result-card">
@@ -477,12 +513,24 @@
       document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('on'));
       btn.classList.add('on');
       sex = btn.dataset.sex;
-      calcPredict();
     });
   });
 
   const ids = ['weight','height','age','scr','dose'];
-  ids.forEach(id=>document.getElementById(id).addEventListener('input', calcPredict));
+  document.getElementById('btnCalcPredict').addEventListener('click', calcPredict);
+  document.getElementById('btnClearPredict').addEventListener('click', clearPredict);
+
+  function clearPredict(){
+    ids.forEach(id=>document.getElementById(id).value='');
+    document.getElementById('cssOut').textContent = '–';
+    document.getElementById('usedBadge').textContent = '—';
+    document.getElementById('statusChip').textContent = '—';
+    document.getElementById('statusChip').style.background = 'rgba(255,255,255,0.1)';
+    document.getElementById('statusChip').style.color = '#d7ece5';
+    ['ibwOut','crclIbwOut','crclRealOut','cssIbwOut','cssRealOut'].forEach(id=>document.getElementById(id).textContent='–');
+    document.getElementById('marker').style.left = '0%';
+    document.getElementById('marker').style.opacity = '0';
+  }
 
   function fmt(n, d=3){
     if(!isFinite(n)) return '–';
@@ -562,8 +610,14 @@
   }
 
   // Dose adjustment
-  const adjIds = ['curDose','measuredCss'];
-  adjIds.forEach(id=>document.getElementById(id).addEventListener('input', calcAdjust));
+  document.getElementById('btnCalcAdjust').addEventListener('click', calcAdjust);
+  document.getElementById('btnClearAdjust').addEventListener('click', clearAdjust);
+
+  function clearAdjust(){
+    document.getElementById('curDose').value = '';
+    document.getElementById('measuredCss').value = '';
+    ['minDoseOut','maxAcuteOut','maxMaintOut'].forEach(id=>document.getElementById(id).textContent='–');
+  }
 
   function calcAdjust(){
     const curDose = parseFloat(document.getElementById('curDose').value);
@@ -581,8 +635,6 @@
   }
 
   document.getElementById('marker').style.opacity = '0';
-  calcPredict();
-  calcAdjust();
 </script>
 
 </body>
